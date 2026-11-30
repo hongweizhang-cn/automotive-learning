@@ -45,10 +45,11 @@ Coming soon...
 
 ## 🔧 Diagnostics
 
-Coming soon...
+- [x] ISO 13400
 
 ---
 
 ## 🤖 AI Productivity
 
-Coming soon...
+- [x] AI Agent assisted coding
+- [x] MCP-based automotive tool development
