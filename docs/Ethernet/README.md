@@ -2,20 +2,23 @@
 
 Learning Source
 
-- Vector Introduction to Automotive Ethernet
+## Vector Introduction to Automotive Ethernet
 
 Status
 
 ✅ First Pass Completed
 
-🔄 Second Pass In Progress
-* Introduction Completed
-* Physical-Layer Completed
-* Ethernet-MAC Completed
-* Ethernet-Frame Completed
-* Internet Protocol Completed
-* UDP Completed
-* TCP Completed
-* SOMEIP Completed
-* TSN Completed
-* DoIP Completed
+✅ Second Pass Completed
+
+## Automotive Ethernet Network Architecture
+
+Status
+
+- Lesson 1 — Automotive Ethernet Network Topology [in progress]
+- Lesson 2 — Ethernet Switch Architecture []
+- Lesson 3 — VLAN and Network Segmentation []
+- Lesson 4 — IP Network Architecture in Vehicles []
+- Lesson 5 — Automotive Ethernet Gateway []
+- Lesson 6 — DoIP Deployment in Vehicle Network []
+- Lesson 7 — TSN and Automotive Network Evolution []
+- Lesson 8 — Network Analysis and Troubleshooting []
