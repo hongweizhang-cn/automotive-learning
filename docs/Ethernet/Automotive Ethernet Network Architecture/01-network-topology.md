@@ -956,10 +956,53 @@ Consider the following vehicle:
 Questions:
 
 1. Which architectural pattern does this vehicle primarily represent?
+
+**Original Answer**
+> centralized computing architechture
+
+**AI Answer**
+> Zonal Architecture with Centralized Computing
+
 2. What is the role of each Zonal Controller?
+
+**Original Answer**
+>Interconnecting ECUs nearby and manage request/response between Central Computing Unit and ECUs throw high speed network.
+
+**AI Answer**
+> Each Zonal Controller aggregates the connections of nearby ECUs, sensors, and actuators. It manages local I/O and provides network connectivity to the Central Computing Unit through a high-speed Automotive Ethernet backbone. Depending on the implementation, it may also provide gateway functionality between CAN/LIN and Ethernet networks.
+
 3. Which components are likely to require high-bandwidth Ethernet communication?
+
+**Original Answer**
+> - One Central Computing Unit
+> - Two Zonal Controllers
+> - One ADAS Controller
+> - One IVI System
+> - Multiple Ethernet-connected sensors
+
+**AI Answer**
+> The Central Computing Unit, ADAS Controller, IVI System, and Ethernet-connected cameras are likely to require high-bandwidth Ethernet communication. The Zonal Controllers also need sufficient Ethernet uplink bandwidth to handle aggregated traffic from their connected devices. The actual bandwidth requirements depend on the data rates and communication patterns of each device.
+
 4. Which components may continue to use CAN?
+
+**Original Answer**
+> Several CAN-based ECUs
+
+**AI Answer**
+> Several conventional ECUs may continue to use CAN or CAN FD, especially those that exchange relatively small amounts of control and status information.
+
 5. What are the advantages of connecting local devices through Zonal Controllers?
+
+**Original Answer**
+> - Decresing wiring complexity
+> - ECUs that managed by Zonal Controllers can still use exsited classic networks(such as CAN/LIN)
+> - Using High speed network become possible between Zonal Controllers and cetralized computing unit
+
+**AI Answer**
+> - Reduces wiring complexity by aggregating connections from nearby devices.
+> - Allows existing ECUs to continue using conventional networks such as CAN, CAN FD, and LIN.
+> - Enables high-speed communication between Zonal Controllers and the Central Computing Unit through an Automotive Ethernet backbone.
+> - Improves hardware reuse and platform scalability across different vehicle models.
 
 ### Exercise 2: Analyze the Physical Topology
 
@@ -975,9 +1018,72 @@ It connects:
 Questions:
 
 1. What physical topology is used around the switch?
+
+**Original Answer**
+> Cascaded Switch Topoloty
+
+A conceptual network:
+
+```text
+                   +----------------------+
+                   |  Central Computing   |
+                   |        Unit          |
+                   +----------+-----------+
+                              |
+                       Ethernet Backbone
+                              |
+                              | 
+                     +--------+---------+ 
+                     |    Front Zone    |
+                     |    Controller    |
+                     |    contains an   |
+                     |  Ethernet switch |
+                     +--------+---------+ 
+                              |
+               +--------------+--------------------+ 
+               |              |                    | 
+     Diagnostic Gateway  Front Camera ECU   Front Radar ECU
+               |
+           CAN Bus
+               |
+      +------------------+
+      |                  |
+ +----+----+        +----+----+
+ |  other  |        | other   |
+ | System  |        | System  |
+ +---------+        +---------+
+```
+
+**AI Answer**
+> The devices connected to the Ethernet switch form a Star Topology. If the Front Zonal Controller's switch is connected to another Ethernet switch upstream, the overall network may also form a Cascaded Switch Topology.
+
 2. What happens if the link between the Front Zonal Controller and the Front Camera ECU fails?
+
+**Original Answer**
+> - If this fail is caused by the Front Camera ECU or the link between the Front Zonal Controller and the Front Camera ECU. The Front Zonal Controller can still communicate with other devices properly, then other links will keep working normally.
+
+> - If this fail is caused by the Front Zonal Controller, it might mean the Front Zonal Controller also can not forword messages to other links. So in this case, all the links among the Front Zonal Controller and other devices will stop working.
+
+**AI Answer**
+> - If the failure is limited to the Front Camera ECU or its Ethernet link, the other devices can generally continue communicating normally, provided that the Ethernet switch and their respective links are still operational.
+
+> - If the Ethernet switch itself fails or the entire Front Zonal Controller loses power, communication through that switch may be interrupted. As a result, multiple connected devices may lose connectivity to each other and to the Central Computing Unit.
+
 3. Does the failure necessarily affect communication between the Radar ECU and the Central Computing Unit?
+
+**Original Answer**
+>No, it doesn't.
+
+**AI Answer**
+> No. A failure of the link between the Front Camera ECU and the Ethernet switch does not necessarily affect communication between the Front Radar ECU and the Central Computing Unit, provided that the switch and the Radar's communication path remain operational.
+
 4. What information would you need to determine the actual impact?
+
+**Original Answer**
+>I need to know whether the Front Zonal Controller is still working properly or not.
+
+**AI Answer**
+> I would need to check whether the Front Zonal Controller and its Ethernet switch are operating normally, identify the failed port or link, and verify the communication paths between the remaining devices. I would also need to know whether any redundant communication paths are available.
 
 ### Exercise 3: Physical vs. Logical Connectivity
 
@@ -991,9 +1097,36 @@ However:
 Questions:
 
 1. Are the two devices physically connected to the same network infrastructure?
+
+**Original Answer**
+> No, they are separated by swich and belong to diffrent networks.
+
+**AI Answer**
+> Yes. Both devices are physically connected to the same Ethernet switch and share the same physical network infrastructure. However, they belong to different VLANs, which provide logical network separation.
+
 2. Can they automatically communicate at Layer 2?
+
+**Original Answer**
+> No, they can't.
+
+**AI Answer**
+> No. Devices belonging to different VLANs cannot communicate directly through normal Layer 2 switching because each VLAN represents a separate broadcast domain.
+
 3. What network configuration or device functionality might be required for communication between them?
+
+**Original Answer**
+> Diffrent networks forwording messges belong to IP layer 3 responsibilitis, so a device like router with routing functionality is required.
+
+**AI Answer**
+> Inter-VLAN communication requires Layer 3 routing functionality. This can be provided by a router or a Layer 3 switch. Appropriate routing and access control policies must also be configured to allow only authorized communication between the two VLANs.
+
 4. Why might an OEM separate these devices into different VLANs?
+
+**Original Answer**
+> Because, these devices might belong to diffrent function domains and don't need to take communication directly.
+
+**AI Answer**
+> An OEM may separate these devices into different VLANs to improve network segmentation, enhance cybersecurity, reduce unnecessary traffic, and control communication between different types of devices. This helps prevent unauthorized access and limits the potential impact of network failures or security incidents.
 
 ### Exercise 4: Engineering Design Discussion
 
@@ -1011,11 +1144,67 @@ The vehicle includes:
 Discuss:
 
 1. Which devices should connect through Ethernet?
+
+**Original Answer**
+> - One central computing platform.
+> - Two zonal controllers.
+
+**AI Answer**
+> - The Central Computing Platform.
+> - Both Zonal Controllers.
+> - Cameras and radar sensors that require high-bandwidth data transmission.
+> - The IVI System, depending on the vehicle's network architecture.
+> These devices can communicate through the Automotive Ethernet network, while conventional ECUs may continue using CAN or CAN FD.
+
 2. Where should Ethernet switches be placed?
+
+**Original Answer**
+> Two zonal controllers.
+
+**AI Answer**
+> Ethernet switches should primarily be integrated into the two Zonal Controllers to aggregate local network connections. Additional switches may be placed near the Central Computing Platform if required by the network topology and bandwidth requirements.
+
 3. Would you use one central switch or multiple distributed switches?
+
+**Original Answer**
+> multiple distributed switches
+
+**AI Answer**
+> I would prefer multiple distributed Ethernet switches integrated into the Zonal Controllers. This approach reduces wiring complexity, supports local device aggregation, and provides better scalability for a Zonal Architecture.
+
 4. What factors influence your decision?
+
+**Original Answer**
+> The requirements of bandwidth, lantency and redundency are the main factors influence my decision.
+
+**AI Answer**
+> The main factors influencing my decision include bandwidth, latency, network redundancy, reliability, scalability, wiring complexity, cost, and cybersecurity requirements.
+
 5. How would you handle network redundancy?
+
+**Original Answer**
+> In order to avoid single point error, I will set back-up to crucial devices such as central computing platform. when it failed, the system would switch to the back-up and won't let the whole vheicle system stop.
+
+**AI Answer**
+> To avoid single points of failure, I would consider both computing redundancy and network redundancy for critical systems.
+> - Provide backup computing resources for critical functions where required.
+> - Design redundant Ethernet communication paths for critical network connections.
+> - Avoid common points of failure, such as shared switches or power supplies.
+> - Implement fault detection and automatic failover mechanisms.
+> - Define acceptable failover times based on the safety and availability requirements of each function.
+> This approach helps maintain critical vehicle functions even when certain components or communication links fail.
+
 6. How would you separate diagnostic traffic from other vehicle traffic?
+
+**Original Answer**
+> - If other vehicle traffic is not belong to the same domain that diagnostic traffic belongs to, I will separated the two traffic by assigning to different VLANs.
+> - If diagnostic traffic and other vehicle traffic are both belong to the same domain, then I will calculated the necessary bandwidth for concurrency communiction carfully and make sure enough bandwith network arcitechture is implemented in advance. Also, in some spacial case such as OTA, there might need exclusive bandwidth to diagnostic traffic, then I will stop other vehicle traffic during OTA by diagnostic command.
+
+**AI Answer**
+> - I would use VLANs and appropriate access control policies to separate diagnostic traffic from other types of vehicle traffic based on network segmentation and cybersecurity requirements.
+> - I would carefully calculate the required bandwidth and ensure sufficient network capacity for concurrent communication.
+> - I would also use QoS and traffic shaping to manage different traffic priorities. For example, during OTA updates, the download traffic could be rate-limited to ensure that critical vehicle communication and diagnostic services continue to operate properly.
+> - Diagnostic communication should remain available when required, without unnecessarily interrupting other vehicle functions.
 
 There is no single correct answer. Your design should be justified by technical requirements and engineering trade-offs.
 
