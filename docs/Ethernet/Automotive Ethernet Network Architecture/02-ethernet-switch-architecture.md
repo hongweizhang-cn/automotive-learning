@@ -85,7 +85,7 @@ Typical applications include:
 - Connecting Zonal Controllers to the Central Computing Platform.
 - Connecting cameras and radar sensors to ADAS processing systems.
 - Connecting IVI systems to other vehicle network nodes.
-- Connecting diagnostic gateways and Ethernet-based ECUs.
+- Connecting gateways and Ethernet-based ECUs.
 - Aggregating multiple Ethernet connections into a vehicle backbone.
 
 In a Zonal Architecture, an Ethernet switch may be integrated into a Zonal Controller to aggregate local Ethernet connections.
@@ -814,10 +814,48 @@ ECU A sends an Ethernet frame to ECU B.
 Questions:
 
 1. What MAC address will the switch learn from this frame?
+
+**Original Answer**
+> MAC_A
+
+**AI Answer**
+> The switch will learn MAC_A from the Source MAC Address field of the received Ethernet frame.
+
 2. Which port will the switch associate with MAC_A?
+
+**Original Answer**
+> Port 1
+
+**AI Answer**
+> The switch will associate MAC_A with Port 1.
+
 3. Does the switch already know the output port for MAC_B?
+
+**Original Answer**
+> No
+
+**AI Answer**
+> No. The MAC address table is initially empty, and MAC_B has not yet been learned.
+
 4. What forwarding behavior will the switch use?
+
+**Original Answer**
+> Unknown Unicast Flooding
+
+**AI Answer**
+> The switch will use Unknown Unicast Flooding. It will forward the frame to all eligible ports in the same VLAN except the ingress port (Port 1).
+
 5. What happens when ECU B sends a response frame to ECU A?
+
+**Original Answer**
+> The switch will learn MAC_B and Port 2 from this frame and forward the frame to ECU_A by the combination of MAC_A and Port 1 learnt before.
+
+**AI Answer**
+> When the switch receives the response frame from ECU B on Port 2, it learns the mapping MAC_B → Port 2 from the Source MAC Address.
+
+> Since MAC_A → Port 1 has already been learned, the switch can forward the response frame directly to Port 1 using its MAC address table.
+
+> Unknown Unicast Flooding is no longer necessary for this communication.
 
 ### Exercise 2: Known Unicast vs. Unknown Unicast vs. Broadcast
 
@@ -836,10 +874,48 @@ Port 4 is connected to ECU D, but its MAC address has not yet been learned.
 Questions:
 
 1. What happens when ECU A sends a frame to MAC_B?
+
+**Original Answer**
+> The switch gets ECU A frame from Port 1 and forward it to ECU B through Port 2.
+
+**AI Answer**
+> The switch receives the frame on Port 1 and looks up the Destination MAC Address (MAC_B) in its MAC address table. Since MAC_B is associated with Port 2, the switch forwards the frame only to Port 2. This is Known Unicast Forwarding.
+
 2. What happens when ECU A sends a frame to an unknown unicast MAC address?
+
+**Original Answer**
+> The switch will send the frame to all ECUs that connect to it except the frame sending ECU A. But only the target ECU will accept the frame and give response.
+
+**AI Answer**
+> The switch cannot find the destination MAC address in its MAC address table. Therefore, it floods the frame to all eligible ports in the same VLAN except the ingress port (Port 1). All connected devices on those ports may physically receive the frame, but normally only the device whose MAC address matches the destination address accepts it.
+
 3. What happens when ECU A sends a broadcast frame?
+
+**Original Answer**
+> The switch will also send the frame to all ECUs that connect to it except the frame sending ECU A. But all the ECUs will accept the frame.
+
+**AI Answer**
+> The switch forwards the broadcast frame to all eligible ports in the same VLAN except the ingress port (Port 1). All devices in the same VLAN normally accept the broadcast frame at the Ethernet MAC layer.
+
 4. What is the difference between unknown unicast flooding and broadcast forwarding?
+
+**Original Answer**
+> The target address is different. Refer to unknown unicast flooding, the target address is the target ECU's address but the broadcast address is set to target address when broadcast forwarding.
+
+**AI Answer**
+> The main difference is the Destination MAC Address and the reason for flooding. 
+> - Unknown Unicast Flooding: The destination is an individual MAC address, but the switch does not have a corresponding forwarding entry in its MAC address table.
+> - Broadcast Forwarding: The destination MAC address is FF:FF:FF:FF:FF:FF, which represents a broadcast destination.
+
+> Both behaviors forward frames to eligible ports within the same VLAN, except the ingress port.
+
 5. Why is MAC address learning important for efficient frame forwarding?
+
+**Original Answer**
+> Because unknown unicast flooding is a low efficient way to forward frame to a target ECU. Unicast is the best way to forward frame to target ECU and switch can use it only when the target ECU address have already been learnt before.
+
+**AI Answer**
+> MAC address learning allows the switch to associate source MAC addresses with physical ports. When the destination MAC address is already known, the switch can forward the frame only to the corresponding output port instead of flooding it to multiple ports. This reduces unnecessary network traffic, saves bandwidth, and improves forwarding efficiency.
 
 ### Exercise 3: Switch Failure Analysis
 
@@ -867,10 +943,58 @@ Consider the following network:
 Questions:
 
 1. What happens if the Ethernet link between the Camera ECU and the switch fails?
+
+**Original Answer**
+> The Camera ECU can not send frame to other ECUs and Other ECUs also can't receive the Camera ECU frames.
+
+**AI Answer**
+> The Camera ECU loses its Ethernet connection to the switch. It cannot send Ethernet frames to other devices through this link, and other devices cannot receive frames from the Camera ECU through this connection. However, communication between other devices connected to the same switch may continue normally.
+
 2. What happens if the Ethernet switch itself fails?
+
+**Original Answer**
+> The whole automotive network will not work.
+
+**AI Answer**
+> All devices directly connected to the failed switch lose their network connectivity through that switch. Other parts of the vehicle network may continue operating if they are connected through independent switches or alternative communication paths. The overall impact depends on the network topology and redundancy design.
+
 3. Which vehicle functions might be affected?
+
+**Original Answer**
+> All the devices that connect to the switch will be affected.
+
+**AI Answer**
+> Potentially affected functions include:
+
+> - Front camera data transmission.
+> - Radar data transmission.
+> - ADAS perception and processing functions that depend on these data sources.
+> - Communication between the Diagnostic Gateway and connected ECUs.
+> - Other vehicle functions that rely on devices connected through the failed switch.
+
+> The actual impact depends on the functional dependencies and network architecture.
+
 4. What additional design information is required to determine the failure impact?
+
+**Original Answer**
+> The network topology is required. According to it, we can determine the impact of each link failure.
+
+**AI Answer**
+> The following information is required:
+> - Overall network topology.
+> - Redundant links and alternative communication paths.
+> - Switch power supply architecture.
+> - ECU communication dependencies.
+> - Network routing and failover mechanisms.
+> - Criticality of the affected vehicle functions.
+
 5. How could the network architecture reduce the impact of a switch failure?
+
+**Original Answer**
+> Don't let all ECUs connect to just one switch, prepare multple swtiches and different zonal ECUs connect to different switch.
+
+**AI Answer**
+> The architecture could use redundant switches and independent communication paths for critical ECUs. For example, a critical ECU could have two Ethernet interfaces connected to different switches. The network should also consider independent power supplies and appropriate failover mechanisms to avoid common failure points. Simply adding more switches does not guarantee redundancy if they still depend on the same upstream switch or communication path.
 
 ### Exercise 4: Store-and-Forward vs. Cut-Through
 
@@ -879,10 +1003,63 @@ Assume an automotive network has strict latency requirements for certain communi
 Questions:
 
 1. What is the main difference between Store-and-Forward and Cut-Through switching?
+
+**Original Answer**
+> The main difference is that store-and-Forward switching only forward frame after the entire frame has received but cut-Through switching will start forwding when current step needed information received.
+
+**AI Answer**
+> The main difference is when the switch starts forwarding an Ethernet frame.
+> - Store-and-Forward: The switch receives the entire frame before starting the forwarding process.
+> - Cut-Through: The switch starts forwarding the frame after receiving and processing enough header information to determine the forwarding destination.
+
 2. Why can Cut-Through switching reduce forwarding latency?
+
+**Original Answer**
+> Because it doesn't need to wait the entire frame received. It will start forwding when current step needed information received.
+
+**AI Answer**
+> Cut-Through switching does not need to wait for the entire Ethernet frame to be received. It can start forwarding the frame while the remaining part is still arriving at the ingress port. This allows the ingress and egress operations to overlap, reducing forwarding latency.
+
 3. What is a potential disadvantage of Cut-Through switching?
+
+**Original Answer**
+> When switch detect the forwarding frame error, it might already forward part of the frame to the target ECU. So the target ECU need to determine how and add extra logic to deal with the illegel frame.
+
+**AI Answer**
+> A potential disadvantage is that the switch may start forwarding a frame before receiving its complete FCS field. Therefore, it cannot complete the full CRC validation before forwarding begins. If the frame is later found to have an FCS error, part or all of the corrupted frame may already have been forwarded to the downstream device. The receiving Ethernet interface normally checks the FCS and discards corrupted frames.
+
 4. Does Cut-Through switching automatically guarantee deterministic end-to-end latency?
+
+**Original Answer**
+> No, there are several factors affect end-to-end latency. Such as the entire network architecture, the traffic situation, the switch support maximum in and out forwarding speed. However Cut-Through switching is a good way to decreace latency.
+
+**AI Answer**
+> No. Cut-Through switching can reduce forwarding latency, but it does not automatically guarantee deterministic end-to-end latency. End-to-end latency depends on multiple factors, including:
+> - Network topology and the number of switch hops.
+> - Link speeds.
+> - Traffic load and congestion.
+> - Queueing delay.
+> - QoS scheduling.
+> - Switching architecture and forwarding behavior.
+> - TSN mechanisms, when required.
+
 5. Which other network factors should be considered when evaluating real-time communication?
+
+**Original Answer**
+> There are several factors should be considered:
+> - The latency under the worst traffic case of forwading frame.
+> - The requirment detail of the real-time communication.
+> - The entire network architecture, how many links and how long have to go through when forwarding frame to target devices.
+
+**AI Answer**
+> Important factors include:
+> - Worst-case end-to-end latency under heavy traffic conditions.
+> - Jitter and latency variation.
+> - Queueing delay and congestion.
+> - Link bandwidth and utilization.
+> - Network topology and the number of forwarding hops.
+> - QoS and TSN scheduling mechanisms.
+> - The actual real-time communication requirements, such as deadlines, transmission periods, and acceptable packet loss.
 
 ### Exercise 5: Automotive Ethernet Switch Design
 
@@ -898,12 +1075,97 @@ The connected devices include:
 Discuss:
 
 1. How many Ethernet ports are required?
+
+**Original Answer**
+> Four ports
+
+**AI Answer**
+> A total of six Ethernet ports are required:
+> - Two ports for the 100BASE-T1 Camera ECUs.
+> - Two ports for the 100BASE-T1 Radar ECUs.
+> - One port for the 1000BASE-T1 uplink to the Central Computing Platform.
+> - One port for the Diagnostic Gateway.
+
+> This assumes the Diagnostic Gateway is a separate device rather than an integrated function of the switch.
+
 2. What port speeds should be supported?
+
+**Original Answer**
+> 1Gb/s port speeds should be support.
+
+**AI Answer**
+> The switch should support:
+> - Four 100BASE-T1 ports for the Camera and Radar ECUs.
+> - One 1000BASE-T1 port for the Central Computing uplink.
+> - One port for the Diagnostic Gateway, with its speed determined by the communication requirements.
+
+> A higher-speed interface may be considered for future expansion if justified by the system requirements.
+
 3. What factors should be considered when calculating the required uplink bandwidth?
+
+**Original Answer**
+> The required speed under the worst traffic case of forwading frame and the real speed the switch can provide should be considered. Such as multple ECUs send frames to the Central Computing Platform at a same time.
+
+**AI Answer**
+> The following factors should be considered:
+> - The maximum traffic generated by each connected ECU.
+> - Simultaneous traffic from multiple ECUs.
+> - Worst-case traffic conditions.
+> - Ethernet and higher-layer protocol overhead.
+> - Diagnostic and other additional traffic.
+> - Traffic bursts and bandwidth headroom.
+> - Future network expansion requirements.
+
+> For example, four 100BASE-T1 devices could theoretically generate up to 400 Mbps of combined ingress traffic if they all transmit toward the Central Computing Platform simultaneously. The 1000BASE-T1 uplink provides sufficient nominal bandwidth for these four links under this simplified assumption, but the complete traffic profile must still be evaluated.
+
 4. What could happen if the combined ingress traffic exceeds the uplink capacity?
+
+**Original Answer**
+> It depends on the switch hardware design and configration. It might make ingress await until egress free again or discard the rest of the ingress traffic when timeout.
+
+**AI Answer**
+> The ingress traffic may accumulate in the switch's egress queues and buffers because the uplink cannot transmit all incoming data immediately. If the congestion continues and the available buffer space is exhausted, the switch may drop frames. This can increase latency, cause packet loss, and affect time-sensitive communication. Some switches may also support flow control mechanisms, depending on their hardware capabilities and network configuration.
+
 5. What switch capabilities would help manage congestion?
+
+**Original Answer**
+> Buffering, VLAN, Qos and hight speed internal processing and forwarding ability would help.
+
+**AI Answer**
+> Useful capabilities include:
+> - Sufficient buffer capacity.
+> - Egress queue management.
+> - QoS scheduling and traffic prioritization.
+> - Traffic shaping and policing.
+> - Adequate internal switching capacity.
+> - Traffic monitoring and congestion statistics.
+
+> VLAN can help with network segmentation and traffic management, but it does not directly increase bandwidth or eliminate congestion.
+
 6. Would you consider Store-and-Forward or Cut-Through switching? Explain your reasoning.
+
+**Original Answer**
+> Which one I choose is depends on the requirement. Both of them have strenths and weaknesses. Store-and-Forward switching can make the forwarding process more safe and Cut-Through switching is a good way of decresing lantancy.
+
+**AI Answer**
+> The choice depends on the system requirements. Store-and-Forward provides the ability to receive the complete frame and validate its FCS before forwarding it. This helps prevent corrupted frames from being forwarded to downstream devices. Cut-Through can reduce forwarding latency because it starts forwarding before the complete frame has been received. The final choice should consider latency requirements, data integrity, traffic conditions, switch capabilities, and overall network reliability.
+
 7. What monitoring and diagnostic capabilities would be useful during vehicle development and testing?
+
+**Original Answer**
+> Port mirroring and Fault monitoring would be useful.
+
+**AI Answer**
+> Useful capabilities include:
+> - Port Mirroring for Ethernet traffic analysis.
+> - RX/TX frame counters.
+> - CRC/FCS error counters.
+> - Dropped frame counters.
+> - Port link status monitoring.
+> - Buffer utilization and queue congestion monitoring.
+> - Traffic statistics and diagnostic logs.
+
+> These capabilities help engineers analyze communication behavior, identify network bottlenecks, and troubleshoot Ethernet connectivity problems.
 
 ## 10. Troubleshooting Scenarios
 

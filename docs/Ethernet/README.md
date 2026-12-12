@@ -14,9 +14,9 @@ Status
 
 Status
 
-- Lesson 1 — Automotive Ethernet Network Topology [in progress]
-- Lesson 2 — Ethernet Switch Architecture []
-- Lesson 3 — VLAN and Network Segmentation []
+- Lesson 1 — Automotive Ethernet Network Topology [X]
+- Lesson 2 — Ethernet Switch Architecture [X]
+- Lesson 3 — VLAN and Network Segmentation [in progress]
 - Lesson 4 — IP Network Architecture in Vehicles []
 - Lesson 5 — Automotive Ethernet Gateway []
 - Lesson 6 — DoIP Deployment in Vehicle Network []
